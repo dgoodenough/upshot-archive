@@ -2,7 +2,7 @@
 
 I transcribed ten years of Ultiworld Disc Golf's podcast *The Upshot*, plus the
 subscriber-only *Inside the Circle* segments, and built a small tool for looking at what
-the show actually talks about. 868 episodes, about 876 hours of audio, 2016 to 2026.
+the show actually talks about. 894 episodes, about 900 hours of audio, 2016 to 2026.
 
 **[View the explorer](https://dgoodenough.github.io/upshot-archive/)**
 
@@ -25,9 +25,9 @@ of episodes.
 
 Transcription runs locally with faster-whisper (large-v3), diarization with pyannote.audio.
 The interesting problem was speaker identity: diarization tells you *someone* spoke, not
-who. I clustered x-vector embeddings across all 868 episodes, then worked out who each
-cluster was from episode titles, host introductions, and self-introductions. That got 98%
-of all speaking time attributed across 130 named people.
+who. I clustered x-vector embeddings across the 868 episodes I had then, and worked out
+who each cluster was from episode titles, host introductions, and self-introductions. That
+got 98% of all speaking time attributed across 130 named people.
 
 The hardest cases were conflations, where two guests with similar voices merge into one
 cluster. Those needed splitting by hand, and I learned the hard way that re-clustering

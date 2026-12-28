@@ -31,26 +31,12 @@
   .chip i{width:9px;height:9px;border-radius:50%} .chip b{cursor:pointer;color:var(--dim);font-size:14px;line-height:1}
   .chip b:hover{color:var(--ink)}
   .emptynote{color:var(--dim);font-size:13px;padding:18px 0}
-  .search{display:flex;gap:8px;margin-bottom:6px}
-  .search input{flex:1;background:#0e1116;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 13px;font-size:14px}
-  .search input:focus{outline:none;border-color:#3fb950}
-  .search button{background:#238636;border:none;color:#fff;border-radius:9px;padding:0 16px;font-size:14px;cursor:pointer}
   .results{max-height:560px;overflow:auto;margin-top:4px}
-  .ssum{color:var(--dim);font-size:12px;margin:2px 0 8px}
-  .grp{border:1px solid var(--line);border-radius:9px;margin-bottom:8px;overflow:hidden}
-  .ghead{display:flex;align-items:center;gap:9px;padding:9px 11px;cursor:pointer;background:#0e1116}
-  .ghead:hover{background:#12171e}
-  .ghead .gcount{background:#238636;color:#fff;border-radius:999px;font-size:11px;padding:1px 8px;min-width:22px;text-align:center}
-  .ghead .gt{flex:1;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ghead .gd{color:var(--dim);font-size:11.5px} .ghead .gx{color:var(--dim);font-size:11px;transition:transform .15s}
-  .grp.open .gx{transform:rotate(90deg)}
-  .ghits{display:none;padding:2px 11px 6px}
-  .grp.open .ghits{display:block}
   .hit{border-bottom:1px solid var(--line);padding:9px 2px}
   .hit:last-child{border-bottom:none}
   .hit .meta{color:var(--dim);font-size:11.5px;margin-bottom:2px}
   .hit .meta b{color:var(--ink)} .hit .meta .ts{color:var(--player)}
-  .hit .txt{font-size:13.5px} .hit .txt b{color:#fff;background:#2d4a2f;border-radius:3px;padding:0 2px}
+  .hit .txt{font-size:13.5px}
   code{background:#0e1116;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
   .dumb{display:grid;grid-template-columns:180px 1fr 74px;gap:7px 12px;align-items:center}
   .dumb .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -72,15 +58,8 @@
 </style></head>
 <body><div class="wrap">
   <h1>The Upshot — Archive Explorer</h1>
-  <p class="sub">Ultiworld Disc Golf podcast · 2016–2026 · local & private (not shared)</p>
+  <p class="sub">Ultiworld Disc Golf podcast · 2016–2026 · unofficial fan project · aggregate statistics only</p>
   <div class="stats" id="stats"></div>
-
-  <div class="card">
-    <h2>Search the transcripts</h2>
-    <p class="hint">Runs against a local transcript index. <b>Transcripts are not published here</b> — this hosted copy shows aggregate statistics only.</p>
-    
-    <div class="results" id="sres"></div>
-  </div>
 
   <div class="card">
     <div class="rowtop">
@@ -129,8 +108,9 @@
     <div class="results" id="tw"></div>
   </div>
 
-  <footer>Generated locally from the transcript database · 79,607 entity mentions ·
-  contains material derived from Ultiworld Disc Golf’s copyrighted podcast — kept private, not for public sharing.</footer>
+  <footer>Generated locally from the transcript database · 79,607 entity mentions.
+  An unofficial fan project, not affiliated with Ultiworld or produced with them. Aggregate statistics only:
+  no transcripts, audio, or excerpts are published here. <i>The Upshot</i> is Ultiworld Disc Golf’s copyrighted work.</footer>
 </div>
 <div class="tip" id="tip"></div>
 <script>
@@ -242,31 +222,6 @@ document.getElementById('fmode').onclick=e=>{const b=e.target.closest('button');
 // preload the trend chart with a couple of marquee names
 ['Gannon Buhr','Paul McBeth','Ricky Wysocki'].forEach(nm=>{const e=DATA.entities.find(x=>x.text===nm);if(e)compare.push(e);});
 drawChart();
-
-/* ---- transcript search (needs serve.py; degrades gracefully as a file) ---- */
-const API = location.protocol.indexOf('http')===0;
-const fmtT=s=>{s=Math.floor(s||0);const h=(s/3600|0),m=(s%3600/60|0),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');};
-function runSearch(){
-  const q=document.getElementById('sq').value.trim(), sres=document.getElementById('sres');
-  if(!q){sres.innerHTML='';return;}
-  if(!API){sres.innerHTML='<p class="emptynote">Live transcript search needs the local index. Run <code>python code/serve.py</code> and open the address it prints — this same page, but searchable.</p>';return;}
-  sres.innerHTML='<p class="emptynote">Searching…</p>';
-  fetch('/api/search?q='+encodeURIComponent(q))
-    .then(r=>r.json())
-    .then(groups=>{
-      if(!groups.length){sres.innerHTML='<p class="emptynote">No matches.</p>';return;}
-      const total=groups.reduce((a,g)=>a+g.n,0), open=groups.length<=12;
-      sres.innerHTML='<div class="ssum">'+total.toLocaleString()+' mention'+(total>1?'s':'')+' across '+groups.length+' episode'+(groups.length>1?'s':'')+' · sorted by most mentions</div>'+
-        groups.map(g=>`<div class="grp${open?' open':''}">`+
-          `<div class="ghead"><span class="gcount">${g.n}</span><span class="gt">${g.feed==='bonus'?'◦ ':''}${g.title}</span><span class="gd">${g.date}</span><span class="gx">▶</span></div>`+
-          `<div class="ghits">`+g.hits.map(h=>`<div class="hit"><div class="meta"><b>${h.speaker||'—'}</b> · <span class="ts">${fmtT(h.t)}</span></div><div class="txt">${h.snip}</div></div>`).join('')+`</div></div>`).join('');
-      sres.querySelectorAll('.ghead').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
-    })
-    .catch(()=>{document.getElementById('sres').innerHTML='<p class="emptynote">Search error — is serve.py running?</p>';});
-}
-const _sgo=document.getElementById('sgo'), _sq=document.getElementById('sq');
-if(_sgo) _sgo.onclick=runSearch;
-if(_sq) _sq.addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
 
 /* ---- this week in history (fully client-side) ---- */
 (function(){
