@@ -35,8 +35,9 @@ silently undoes the splits, so the fixes live in an overrides table keyed on som
 stable.
 
 Entity mentions come from a curated disc golf gazetteer matched across every segment. The
-site itself is one self-contained HTML file. No dependencies, no build step, no external
-requests.
+site itself is one self-contained HTML file. No dependencies and no build step. The
+only external request is [GoatCounter](https://www.goatcounter.com), which counts pageviews
+without cookies.
 
 ## What's published here
 
